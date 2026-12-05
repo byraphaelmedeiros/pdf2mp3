@@ -6,9 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.4] - 2026-12-05
 ### Changed
-- Use ReportLab 5.1.1 on Python 3.11 and later. Keep ReportLab 5.1.0 on
+- Use ReportLab 5.1.3 on Python 3.11 and later. Keep ReportLab 5.1.0 on
   Python 3.10, where Pillow 13 cannot be installed.
+- Use Coverage.py 7.18.0 and Hypothesis 6.170.28 on Python 3.11 and later.
+  Keep their last compatible versions on Python 3.10.
+- Update mutmut to 3.10.0 and use pip-licenses 6.0.1 on Python 3.12. Keep
+  pip-licenses 5.5.5 on other Python versions for development compatibility.
 
 ## [2.0.3] - 2026-12-05
 ### Changed

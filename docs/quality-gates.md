@@ -124,6 +124,14 @@ and the accompanying GPLv3 text. The gate allows this exact expression for
 Edge TTS under the separate-installation policy.
 [Edge TTS package metadata](https://pypi.org/project/edge-tts/7.4.2/)
 
+The Python 3.12 QA environment uses pip-licenses 6. Development installations
+on other Python versions use pip-licenses 5 because version 6 excludes some
+supported patch releases. Version 6 can report metadata and classifier labels
+together. The policy lists the reviewed combinations for their specific packages.
+
+Development installations on Python 3.10 use the last compatible Coverage.py
+and Hypothesis pins. Python 3.11 and later use the current pins in `pyproject.toml`.
+
 ## Evidence and failures
 
 Each invocation writes `.quality/runs/<UTC timestamp>/summary.json`, command logs,
