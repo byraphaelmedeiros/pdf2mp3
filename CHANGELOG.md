@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Use ReportLab 5.1.1 on Python 3.11 and later. Keep ReportLab 5.1.0 on
+  Python 3.10, where Pillow 13 cannot be installed.
+
 ## [2.0.3] - 2026-12-05
 ### Changed
 - Update the development pins for pytest-asyncio to 1.5.0 and Ruff to 0.17.6.
