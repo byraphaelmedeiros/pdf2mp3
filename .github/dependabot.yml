@@ -8,6 +8,8 @@ updates:
     groups:
       python-reportlab:
         patterns: [reportlab]
+      python-license-tools:
+        patterns: [pip-licenses]
       python-development:
         patterns:
           - pip
@@ -20,7 +22,6 @@ updates:
           - bandit
           - detect-secrets
           - pip-audit
-          - pip-licenses
           - mutmut
           - build
           - twine

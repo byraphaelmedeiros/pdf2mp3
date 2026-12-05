@@ -6,11 +6,20 @@
     "ISC", "ISC License (ISCL)", "Python Software Foundation License", "PSF-2.0"
   ],
   "packages": {
-    "certifi": ["Mozilla Public License 2.0 (MPL 2.0)", "MPL-2.0"],
+    "aiohappyeyeballs": ["PSF-2.0; Python Software Foundation License"],
+    "aiosignal": ["Apache 2.0; Apache Software License"],
+    "certifi": [
+      "Mozilla Public License 2.0 (MPL 2.0)", "MPL-2.0", "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)"
+    ],
     "edge-tts": [
       "GNU Lesser General Public License v3 (LGPLv3)", "LGPL-3.0-only", "LGPL-3.0-only AND MIT"
     ],
+    "gtts": ["MIT; MIT License"],
+    "h11": ["MIT; MIT License"],
+    "pydub": ["MIT; MIT License"],
     "pyttsx3": ["MPL-2.0"],
+    "requests": ["Apache Software License; Apache-2.0"],
+    "sniffio": ["Apache Software License; MIT License; MIT OR Apache-2.0"],
     "tqdm": ["MPL-2.0 AND MIT"]
   }
 }

@@ -156,13 +156,19 @@ def test_triaged_timeout_stays_in_denominator_and_never_counts_as_killed(status)
 
 
 @pytest.mark.parametrize(
-    "expression",
-    ["GNU Lesser General Public License v3 (LGPLv3)", "LGPL-3.0-only", "LGPL-3.0-only AND MIT"],
+    ("package", "expression"),
+    [
+        ("edge-tts", "GNU Lesser General Public License v3 (LGPLv3)"),
+        ("edge-tts", "LGPL-3.0-only"),
+        ("edge-tts", "LGPL-3.0-only AND MIT"),
+        ("certifi", "MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)"),
+        ("sniffio", "Apache Software License; MIT License; MIT OR Apache-2.0"),
+    ],
 )
-def test_copyleft_license_acceptance_is_package_scoped(expression):
+def test_reviewed_license_labels_are_package_scoped(package, expression):
     policy_path = Path(__file__).resolve().parents[1] / "scripts" / "approved-licenses.json"
     policy = json.loads(policy_path.read_text(encoding="utf-8"))
-    report = [{"Name": "edge-tts", "License": expression}]
+    report = [{"Name": package, "License": expression}]
     assert check_licenses(report, policy["licenses"], policy["packages"]) == 1
     report[0]["Name"] = "other"
     with pytest.raises(ValueError, match="license needs review: other"):
