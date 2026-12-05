@@ -88,6 +88,7 @@ environment requires the maintainer's manual approval; see [releasing](docs/rele
 Dependency bots propose changes through PRs and never merge or release them.
 Related development dependencies and workflow actions are grouped so compatibility
 changes can be reviewed together. Review major runtime dependency updates separately.
+Review ReportLab separately because its Pillow requirement can affect Python 3.10.
 When combining or replacing proposals, link the tested replacement before closing
 superseded PRs; an open proposal with a clear next step is normal maintenance.
 External fork workflows require maintainer approval before running. The

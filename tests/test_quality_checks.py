@@ -1,5 +1,8 @@
 """The gate must reject missing evidence, threshold misses and invalid tool results."""
 
+import json
+from pathlib import Path
+
 import pytest
 
 from scripts.quality_checks import (
@@ -152,11 +155,18 @@ def test_triaged_timeout_stays_in_denominator_and_never_counts_as_killed(status)
         check_mutation(records, triaged_timeouts={known})
 
 
-def test_copyleft_license_acceptance_is_package_scoped():
-    package = {"edge-tts": ["LGPL-3.0-only"]}
-    assert check_licenses([{"Name": "edge-tts", "License": "LGPL-3.0-only"}], ["MIT"], package) == 1
-    with pytest.raises(ValueError):
-        check_licenses([{"Name": "other", "License": "LGPL-3.0-only"}], ["MIT"], package)
+@pytest.mark.parametrize(
+    "expression",
+    ["GNU Lesser General Public License v3 (LGPLv3)", "LGPL-3.0-only", "LGPL-3.0-only AND MIT"],
+)
+def test_copyleft_license_acceptance_is_package_scoped(expression):
+    policy_path = Path(__file__).resolve().parents[1] / "scripts" / "approved-licenses.json"
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    report = [{"Name": "edge-tts", "License": expression}]
+    assert check_licenses(report, policy["licenses"], policy["packages"]) == 1
+    report[0]["Name"] = "other"
+    with pytest.raises(ValueError, match="license needs review: other"):
+        check_licenses(report, policy["licenses"], policy["packages"])
 
 
 def test_command_stdout_is_separate_from_warnings(tmp_path, monkeypatch):

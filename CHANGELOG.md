@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-05
+### Changed
+- Update the development pins for pytest-asyncio to 1.5.0 and Ruff to 0.17.6.
+  Track ReportLab separately while retaining the Python 3.10-compatible pin.
+
+### Fixed
+- Account for codec-dependent MP3 padding in audio contract tests.
+- Verify the exact CI artifact after upload in a separate job with one retry.
+- Recognize the reviewed license expression for the separately installed Edge TTS package.
+
 ## [2.0.2] - 2026-11-16
 ### Fixed
 - Fix pyttsx3 conversion on macOS by decoding AIFF audio and processing all

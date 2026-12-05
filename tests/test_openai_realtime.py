@@ -58,7 +58,8 @@ def realtime(monkeypatch):
                 state["closed"].append("connection")
 
     monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(AsyncOpenAI=Client))
-    pcm = Sine(440, sample_rate=24000).to_audio_segment(duration=100).raw_data
+    state["tone"] = Sine(440, sample_rate=24000).to_audio_segment(duration=100)
+    pcm = state["tone"].raw_data
     state["pcm"] = pcm
     state["events"] = [
         SimpleNamespace(type="session.created"),
@@ -76,10 +77,12 @@ def realtime(monkeypatch):
     return state
 
 
-def test_realtime_request_produces_real_mp3_and_closes_resources(realtime):
+def test_realtime_request_produces_real_mp3_and_closes_resources(realtime, reference_mp3):
     data = app.tts_chunk_openai("Synthetic narration.", "gpt-realtime-2.1-mini", "alloy")
     audio = AudioSegment.from_mp3(BytesIO(data))
-    assert 95 <= len(audio) <= 105 and audio.rms > 0
+    reference = reference_mp3(realtime["tone"])
+    expected = AudioSegment.from_mp3(BytesIO(reference.read_bytes()))
+    assert len(audio) == pytest.approx(len(expected), abs=1) and audio.rms > 0
     assert audio.channels == 1 and audio.frame_rate == 24000
     assert realtime["connect"] == {"model": "gpt-realtime-2.1-mini"}
     request = realtime["sent"][0]["response"]
@@ -148,7 +151,7 @@ def test_narration_comparison_ignores_case_punctuation_and_spacing(realtime):
 
 
 def test_cli_realtime_conversion_keeps_json_and_audio_contract(
-    realtime, synthetic_pdf, invoke, monkeypatch, capsys
+    realtime, synthetic_pdf, invoke, monkeypatch, capsys, reference_mp3
 ):
     original = synthetic_pdf.read_bytes()
     realtime["events"][3].transcript = "Synthetic first sentence. Synthetic second sentence."
@@ -157,8 +160,14 @@ def test_cli_realtime_conversion_keeps_json_and_audio_contract(
     captured = capsys.readouterr()
     result = json.loads(captured.out)
     assert result["ok"] and result["data"]["model"] == "gpt-realtime-2.1-mini"
+    chunk = reference_mp3(realtime["tone"])
+    assembled = AudioSegment.from_mp3(BytesIO(chunk.read_bytes())) + AudioSegment.silent(
+        duration=120
+    )
+    assert result["data"]["duration_seconds"] == pytest.approx(len(assembled) / 1000, abs=0.001)
     audio = AudioSegment.from_mp3(synthetic_pdf.with_suffix(".mp3"))
-    assert 215 <= len(audio) <= 225 and audio.rms > 0
+    expected = AudioSegment.from_mp3(reference_mp3(assembled))
+    assert len(audio) == pytest.approx(len(expected), abs=1) and audio.rms > 0
     assert synthetic_pdf.read_bytes() == original
     assert "Synthetic first" not in captured.out + captured.err
 

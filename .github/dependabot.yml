@@ -6,12 +6,13 @@ updates:
       interval: weekly
     open-pull-requests-limit: 3
     groups:
+      python-reportlab:
+        patterns: [reportlab]
       python-development:
         patterns:
           - pip
           - pytest
           - pytest-*
-          - reportlab
           - hypothesis
           - coverage
           - ruff

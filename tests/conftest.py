@@ -35,10 +35,24 @@ def invoke(monkeypatch):
 
 @pytest.fixture
 def synthetic_speech(monkeypatch):
+    segment = AudioSegment.silent(duration=100)
+
     async def speak(*args, **kwargs):
-        return AudioSegment.silent(duration=100)
+        return segment
 
     monkeypatch.setattr(app, "synthesize_chunks", speak)
+    return segment
+
+
+@pytest.fixture
+def reference_mp3(tmp_path):
+    def encode(segment):
+        # The installed codec may expose MP3 encoder delay and padding on decode.
+        path = tmp_path / "reference.mp3"
+        segment.export(path, format="mp3").close()
+        return path
+
+    return encode
 
 
 # pytest-socket must still deny all ordinary network sockets. Windows asyncio's

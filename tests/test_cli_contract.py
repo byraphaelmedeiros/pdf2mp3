@@ -76,11 +76,13 @@ def test_encrypted_pdf_has_controlled_error(tmp_path, invoke):
     assert invoke("convert", path) == 6
 
 
-def test_default_conversion_preserves_input(synthetic_pdf, synthetic_speech, invoke):
+def test_default_conversion_preserves_input(synthetic_pdf, synthetic_speech, invoke, reference_mp3):
     before = synthetic_pdf.read_bytes()
     assert invoke("convert", synthetic_pdf) == 0
-    assert len(AudioSegment.from_mp3(synthetic_pdf.with_suffix(".mp3"))) == 100
     assert synthetic_pdf.read_bytes() == before
+    audio = AudioSegment.from_mp3(synthetic_pdf.with_suffix(".mp3"))
+    expected = AudioSegment.from_mp3(reference_mp3(synthetic_speech))
+    assert len(audio) == pytest.approx(len(expected), abs=1)
 
 
 def test_existing_error_codes_and_empty_pdf(tmp_path, synthetic_pdf, invoke, monkeypatch):
@@ -95,7 +97,9 @@ def test_existing_error_codes_and_empty_pdf(tmp_path, synthetic_pdf, invoke, mon
 
 @pytest.mark.parametrize("engine", ["edge", "gtts", "openai", "pyttsx3", "say"])
 @pytest.mark.parametrize("custom", [False, True])
-def test_engine_dispatch(engine, custom, synthetic_pdf, invoke, monkeypatch, tmp_path):
+def test_engine_dispatch(
+    engine, custom, synthetic_pdf, invoke, monkeypatch, tmp_path, reference_mp3
+):
     calls = []
     segment = AudioSegment.silent(duration=80)
 
@@ -137,7 +141,9 @@ def test_engine_dispatch(engine, custom, synthetic_pdf, invoke, monkeypatch, tmp
         elif engine == "openai":
             args += ["--model", "gpt-realtime-2.1"]
     assert invoke(*args) == 0
-    assert len(AudioSegment.from_mp3(output)) == 80
+    audio = AudioSegment.from_mp3(output)
+    expected = AudioSegment.from_mp3(reference_mp3(segment))
+    assert len(audio) == pytest.approx(len(expected), abs=1)
     assert len(calls) == 1
     content, kwargs = calls[0]
     assert "Synthetic first sentence." in (content if isinstance(content, str) else content[0])

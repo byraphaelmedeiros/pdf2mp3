@@ -2,6 +2,9 @@ name: Quality gates
 
 on:
   workflow_call:
+    outputs:
+      artifact-id:
+        value: ${{ jobs.gate.outputs.artifact-id }}
 
 permissions:
   contents: read
@@ -10,6 +13,8 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,10 +33,11 @@ jobs:
       - name: Run release profile against the published baseline
         run: python scripts/quality.py release --base v1.0.0
       - name: Preserve gate evidence and tested distributions
+        id: upload
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: quality-evidence
+          name: quality-evidence-${{ github.run_attempt }}
           path: |
             .quality/runs/*/*.json
             .quality/runs/*/*.log
@@ -40,14 +46,37 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
+
+  readback:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require the exact uploaded artifact ID
+        env:
+          ARTIFACT_ID: ${{ needs.gate.outputs.artifact-id }}
+        run: '[[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]'
       - name: Download the evidence to verify artifact compatibility
+        id: download
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: quality-evidence
+          artifact-ids: ${{ needs.gate.outputs.artifact-id }}
           path: ${{ runner.temp }}/quality-readback
+      - name: Wait for evidence to become available
+        if: steps.download.outcome == 'failure'
+        run: sleep 5
+      - name: Retry evidence download once
+        id: retry
+        if: steps.download.outcome == 'failure'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.gate.outputs.artifact-id }}
+          path: ${{ runner.temp }}/quality-readback-retry
       - name: Verify downloaded source identity and distribution hashes
         env:
-          EVIDENCE_PATH: ${{ runner.temp }}/quality-readback
+          EVIDENCE_PATH: ${{ steps.retry.outputs.download-path || steps.download.outputs.download-path }}
         run: |
           python - <<'PY'
           import hashlib, json, os, pathlib
