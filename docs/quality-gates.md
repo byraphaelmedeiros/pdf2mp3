@@ -28,8 +28,10 @@ prove that remote matrix or live voice services passed. Stable publication has a
 separate final-tag check and consumes the gate's exact checksummed artifacts.
 The required `ci-required` job aggregates the full reusable quality workflow,
 including its OS/Python matrix. It succeeds only when that workflow succeeds.
-The gate also downloads its uploaded artifact and verifies the source commit
-and both distribution hashes before a PR can be integrated.
+The readback job downloads the gate's upload by artifact ID and retries once if
+the download fails. It verifies the source commit and both distribution hashes
+before a PR can be integrated. Each attempt retains its own evidence artifact,
+and the release workflow uses the verified artifact ID to select distributions.
 
 ## Tests and thresholds
 
@@ -115,6 +117,12 @@ allowance for additional copyleft dependencies. Unknown licenses, new packages
 outside the permissive set or new expressions fail for review. This covers Python distributions; FFmpeg/system voice licensing
 must be considered separately when redistributing binaries. The package does
 not bundle them.
+
+Edge TTS 7.4.2 declares `LGPL-3.0-only AND MIT`. Its notice assigns MIT to
+`srt.py` and LGPLv3 to the remaining code. The wheel ships the license notice
+and the accompanying GPLv3 text. The gate allows this exact expression for
+Edge TTS under the separate-installation policy.
+[Edge TTS package metadata](https://pypi.org/project/edge-tts/7.4.2/)
 
 ## Evidence and failures
 

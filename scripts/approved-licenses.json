@@ -7,7 +7,9 @@
   ],
   "packages": {
     "certifi": ["Mozilla Public License 2.0 (MPL 2.0)", "MPL-2.0"],
-    "edge-tts": ["GNU Lesser General Public License v3 (LGPLv3)", "LGPL-3.0-only"],
+    "edge-tts": [
+      "GNU Lesser General Public License v3 (LGPLv3)", "LGPL-3.0-only", "LGPL-3.0-only AND MIT"
+    ],
     "pyttsx3": ["MPL-2.0"],
     "tqdm": ["MPL-2.0 AND MIT"]
   }

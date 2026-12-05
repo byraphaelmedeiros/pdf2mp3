@@ -3,6 +3,7 @@
 import builtins
 import sys
 from importlib.machinery import ModuleSpec
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -47,13 +48,16 @@ def test_gtts_request_and_bytes(monkeypatch):
 
 def test_synchronous_audio_join():
     calls = []
-    data = AudioSegment.silent(duration=100).export(format="mp3").read()
+    with AudioSegment.silent(duration=100).export(format="mp3") as encoded:
+        data = encoded.read()
+    decoded_duration = len(AudioSegment.from_mp3(BytesIO(data)))
 
     def speech(text):
         calls.append(text)
         return data
 
-    assert len(app.synthesize_chunks_sync(["one", "two"], speech)) == 440
+    audio = app.synthesize_chunks_sync(["one", "two"], speech)
+    assert len(audio) == pytest.approx(2 * (decoded_duration + 120), abs=1)
     assert calls == ["one", "two"]
     assert len(app.synthesize_chunks_sync([], speech)) == 0
 
