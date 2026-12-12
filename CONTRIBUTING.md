@@ -95,6 +95,27 @@ superseded PRs; an open proposal with a clear next step is normal maintenance.
 External fork workflows require maintainer approval before running. The
 maintainer should inspect workflow and executable changes before approving a run.
 
+### Reviewing dependency and workflow updates
+
+Record the PR base and head SHAs and link the failing check on that revision.
+Identify the affected installation (base, provider extra or development), Python
+patch version and OS. Compare the proposed constraints with upstream package
+metadata, transitive requirements and the [support matrix](docs/support.md).
+For workflow updates, verify the upstream commit pin, job permissions and
+artifact producer/consumer compatibility.
+
+Check related open proposals, advisories and other pins for the same dependency.
+For a recurring proposal, document why the updater selects it again, which
+updates remain compatible, and what would allow the blocked update to proceed.
+Keep security updates visible. A broader ignore rule or a change in supported
+Python versions needs an explicit maintainer decision.
+
+For each finding, give the location, impact, smallest correction and a test
+that distinguishes the failing and corrected behavior. Record commands,
+outcomes, remaining gaps and the latest CI link after changes reach the PR.
+Use the applicable [quality gates](docs/quality-gates.md). Route sensitive
+evidence through the [security policy](SECURITY.md).
+
 For triage, use the existing bug, enhancement, documentation and question labels;
 mark well-scoped newcomer tasks with `good first issue` only when guidance is
 available. Link fixes to issues and credit contributions through Git history and

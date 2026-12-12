@@ -10,6 +10,25 @@ If you discover a security vulnerability:
 - Alternatively, email the maintainer directly: pdf2mp3@byraphaelmedeiros.com.
 - Expect a response within 72 hours.
 
+## Security review guidelines
+
+Use the [project threat model](docs/threat-model.md) to identify the trust
+boundary affected by a change. Prioritize regressions that disclose document
+text or credentials, overwrite user files, or give untrusted changes access
+to build or publication credentials.
+
+For a dependency alert, record the affected versions, installation scope,
+upstream advisory status and evidence that the affected component is present.
+Distinguish runtime exposure from risks to contributors and CI. Verify the
+proposed fix on supported Python and OS combinations. Preserve the license,
+dependency audit and release checks.
+
+Keep private findings and sensitive evidence in the reporting channel above.
+A public PR can describe safe maintenance steps and validation with synthetic
+inputs. Send undisclosed vulnerability details privately. Redact document
+content, credentials and private paths from all reports. Review findings and
+successful checks do not authorize integration or publication.
+
 ## Known development dependency finding
 
 As of 2026-10-08, the 2.0.0 optional gTTS installation resolves to
@@ -21,8 +40,9 @@ The [OSV record](https://osv.dev/vulnerability/PYSEC-2026-2132) was withdrawn on
 is still published but marked disputed: its description says Pallets does not
 consider it a valid vulnerability and that assignment did not follow CVE rules.
 The original advisory and Click 8.3.3 hardening remain documented upstream.
-Current resolved-environment audits report no finding for Click 8.1.8; this is
-an upstream advisory change, not a dependency upgrade or a local exemption.
+The resolved-environment audits for that release reported no finding for
+Click 8.1.8 after the withdrawal. Recheck advisory status and the resolved
+version when reviewing a new update.
 
 PDF2MP3 uses argparse and does not call `click.edit()`. That reachability
 observation and the withdrawn advisory do not certify an environment as free of
