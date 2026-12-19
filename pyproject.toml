@@ -38,8 +38,8 @@ dev = [
   "coverage==7.18.0; python_version >= '3.11'",
   "ruff==0.17.6", "mypy==2.4.1",
   "bandit==1.9.4", "detect-secrets==1.5.0", "pip-audit==2.10.1",
-  "pip-licenses==5.5.5; python_version != '3.12'",
-  "pip-licenses==6.0.1; python_version == '3.12'",
+  "pip-licenses==6.0.2; python_version != '3.12'",
+  "pip-licenses==6.0.2; python_version == '3.12'",
   "mutmut==3.10.0; sys_platform != 'win32'",
   "build==1.6.1", "twine==7.0.0"
 ]
